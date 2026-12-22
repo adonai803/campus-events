@@ -1,0 +1,63 @@
+@base = http://localhost:3000/api
+
+### 1. Register a student (201; run twice to show 409)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "name": "Sara", "email": "sara@student.test", "password": "Student123!" }
+
+### 2. Student login
+# @name student
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "sara@student.test", "password": "Student123!" }
+
+### 3. Organizer login
+# @name organizer
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "organizer@club.test", "password": "Organizer123!" }
+
+### 4. List events (200)
+GET {{base}}/events
+
+### 5. Create event without login (401)
+POST {{base}}/events
+Content-Type: application/json
+
+{}
+
+### 6. Student tries to create (403)
+POST {{base}}/events
+Authorization: Bearer {{student.response.body.token}}
+Content-Type: application/json
+
+{}
+
+### 7. Invalid input (400)
+POST {{base}}/events
+Authorization: Bearer {{organizer.response.body.token}}
+Content-Type: application/json
+
+{ "title": "x", "capacity": -5 }
+
+### 8. Organizer creates an event (201)
+POST {{base}}/events
+Authorization: Bearer {{organizer.response.body.token}}
+Content-Type: application/json
+
+{ "title": "AI Talk", "description": "Intro", "location": "Hall A", "startsAt": "2027-02-01T17:00:00+02:00", "capacity": 50 }
+
+### 9. Student registers (201; run twice to show 409)
+POST {{base}}/events/1/registrations
+Authorization: Bearer {{student.response.body.token}}
+
+### 10. My registrations (200)
+GET {{base}}/me/registrations
+Authorization: Bearer {{student.response.body.token}}
+
+### 11. Organizer sees attendees (200)
+GET {{base}}/events/1/registrations
+Authorization: Bearer {{organizer.response.body.token}}
